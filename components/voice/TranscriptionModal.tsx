@@ -17,7 +17,6 @@ export function TranscriptionModal({ visible, isListening, transcript, isCleanin
       <View className="flex-1 justify-end bg-black/50">
         <SafeAreaView className="bg-white dark:bg-gray-900 rounded-t-3xl p-6">
           <View className="flex-row items-center mb-4 gap-2">
-            {isListening && <View className="w-3 h-3 rounded-full bg-red-500 animate-pulse" />}
             <Text className="text-lg font-semibold text-gray-900 dark:text-white">
               {isListening ? 'Listening...' : isCleaning ? 'Cleaning up...' : 'Transcription'}
             </Text>
@@ -38,9 +37,9 @@ export function TranscriptionModal({ visible, isListening, transcript, isCleanin
             <TouchableOpacity
               onPress={() => onConfirm(transcript)}
               disabled={!transcript || isCleaning}
-              className="flex-1 py-3 bg-yellow-400 rounded-xl items-center"
+              className={`flex-1 py-3 rounded-xl items-center ${!transcript || isCleaning ? 'bg-gray-200' : 'bg-yellow-400'}`}
             >
-              <Text className="font-semibold text-gray-900">Create Note</Text>
+              <Text className={`font-semibold ${!transcript || isCleaning ? 'text-gray-400' : 'text-gray-900'}`}>Create Note</Text>
             </TouchableOpacity>
           </View>
         </SafeAreaView>

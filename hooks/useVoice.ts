@@ -21,16 +21,22 @@ export function useVoice() {
     };
     Voice.onSpeechEnd = () => setState((prev) => ({ ...prev, isListening: false }));
 
-    return () => { Voice.destroy().then(Voice.removeAllListeners); };
+    return () => { Voice.destroy().then(() => Voice.removeAllListeners()).catch(() => {}); };
   }, []);
 
   const startListening = useCallback(async () => {
     setState({ isListening: true, transcript: '', error: null });
-    await Voice.start('en-US');
+    try {
+      await Voice.start('en-US');
+    } catch (err) {
+      setState({ isListening: false, transcript: '', error: err instanceof Error ? err.message : 'Failed to start' });
+    }
   }, []);
 
   const stopListening = useCallback(async () => {
-    await Voice.stop();
+    try {
+      await Voice.stop();
+    } catch {}
     setState((prev) => ({ ...prev, isListening: false }));
   }, []);
 

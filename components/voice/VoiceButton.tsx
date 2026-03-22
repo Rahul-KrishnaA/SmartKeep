@@ -1,7 +1,7 @@
 // components/voice/VoiceButton.tsx  (replaces stub from Task 8)
 import { useState, useEffect } from 'react';
 import { TouchableOpacity, Text, Alert } from 'react-native';
-import Animated, { useAnimatedStyle, withRepeat, withTiming, useSharedValue, withSequence } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, withRepeat, withTiming, useSharedValue, withSequence, cancelAnimation } from 'react-native-reanimated';
 import { useVoice } from '../../hooks/useVoice';
 import { useCleanTranscription, useDetectReminders } from '../../hooks/useAI';
 import { useCreateNote } from '../../hooks/useNotes';
@@ -29,7 +29,8 @@ export function VoiceButton({ onNoteCreated, onReminderDetected }: Props) {
     } else {
       scale.value = withTiming(1);
     }
-  }, [isListening]);
+    return () => { cancelAnimation(scale); };
+  }, [isListening, scale]);
 
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 
@@ -47,7 +48,9 @@ export function VoiceButton({ onNoteCreated, onReminderDetected }: Props) {
     try {
       const { cleaned } = await cleanTranscription.mutateAsync(rawText);
       content = cleaned;
-    } catch {}
+    } catch (err) {
+      console.warn('Transcription cleanup failed, using raw text:', err);
+    }
 
     try {
       const note = await createNote.mutateAsync({ title: '', content });
@@ -56,7 +59,9 @@ export function VoiceButton({ onNoteCreated, onReminderDetected }: Props) {
         try {
           const { reminders } = await detectReminders.mutateAsync(content);
           if (reminders.length > 0) onReminderDetected(note.id, reminders);
-        } catch {}
+        } catch (err) {
+          console.warn('Reminder detection failed:', err);
+        }
       }
 
       setModalVisible(false);
@@ -84,7 +89,7 @@ export function VoiceButton({ onNoteCreated, onReminderDetected }: Props) {
         transcript={transcript}
         isCleaning={cleanTranscription.isPending}
         onConfirm={handleConfirm}
-        onCancel={() => { stopListening(); setModalVisible(false); }}
+        onCancel={() => { stopListening().catch(console.warn); setModalVisible(false); }}
       />
     </>
   );
