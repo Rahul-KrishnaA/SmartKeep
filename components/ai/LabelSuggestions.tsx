@@ -1,8 +1,8 @@
 // components/ai/LabelSuggestions.tsx
 import { useState } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import { useLabelSuggest } from '../../hooks/useAI';
-import { useCreateLabel, useAddLabelToNote } from '../../hooks/useLabels';
+import { useLabels, useCreateLabel, useAddLabelToNote } from '../../hooks/useLabels';
 
 interface Props {
   noteId: string;
@@ -11,19 +11,29 @@ interface Props {
 
 export function LabelSuggestions({ noteId, content }: Props) {
   const [suggestions, setSuggestions] = useState<string[]>([]);
+  const { data: existingLabels = [] } = useLabels();
   const labelSuggest = useLabelSuggest();
   const createLabel = useCreateLabel();
   const addLabel = useAddLabelToNote();
 
   const handleSuggest = async () => {
-    const { labels } = await labelSuggest.mutateAsync(content);
-    setSuggestions(labels);
+    try {
+      const { labels } = await labelSuggest.mutateAsync(content);
+      setSuggestions(labels);
+    } catch (err) {
+      Alert.alert('Error', err instanceof Error ? err.message : 'Failed to suggest labels');
+    }
   };
 
   const handleApply = async (name: string) => {
-    const label = await createLabel.mutateAsync(name);
-    await addLabel.mutateAsync({ noteId, labelId: label.id });
-    setSuggestions((prev) => prev.filter((s) => s !== name));
+    try {
+      const existing = existingLabels.find((l) => l.name.toLowerCase() === name.toLowerCase());
+      const label = existing ?? await createLabel.mutateAsync(name);
+      await addLabel.mutateAsync({ noteId, labelId: label.id });
+      setSuggestions((prev) => prev.filter((s) => s !== name));
+    } catch (err) {
+      Alert.alert('Error', err instanceof Error ? err.message : 'Failed to apply label');
+    }
   };
 
   return (

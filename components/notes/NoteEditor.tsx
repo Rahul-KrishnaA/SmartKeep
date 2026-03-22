@@ -100,9 +100,11 @@ export function NoteEditor({ visible, note, onClose }: Props) {
             <TouchableOpacity onPress={() => setIsChecklist((v) => !v)} className="p-2">
               <Text className="text-xl">☑</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => setShowAI((v) => !v)} className="p-2">
-              <Text className="text-xl">✨</Text>
-            </TouchableOpacity>
+            {note && (
+              <TouchableOpacity onPress={() => setShowAI(true)} className="p-2">
+                <Text className="text-xl">✨</Text>
+              </TouchableOpacity>
+            )}
           </View>
 
           {showColorPicker && (

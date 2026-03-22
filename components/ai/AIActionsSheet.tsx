@@ -12,7 +12,7 @@ interface Props {
   visible: boolean;
   note: Note;
   onClose: () => void;
-  onSummaryGenerated: (summary: string) => void;
+  onSummaryGenerated?: (summary: string) => void;
 }
 
 type ToneOption = 'formal' | 'casual' | 'shorter' | 'bullets';
@@ -25,35 +25,50 @@ export function AIActionsSheet({ visible, note, onClose, onSummaryGenerated }: P
   const [activeTone, setActiveTone] = useState<ToneOption | null>(null);
 
   const handleSummarize = async () => {
-    const { summary } = await summarize.mutateAsync(note.content);
-    await updateNote.mutateAsync({ id: note.id, ai_summary: summary });
-    onSummaryGenerated(summary);
+    try {
+      const { summary } = await summarize.mutateAsync(note.content);
+      await updateNote.mutateAsync({ id: note.id, ai_summary: summary });
+      onSummaryGenerated?.(summary);
+    } catch (err) {
+      Alert.alert('Error', err instanceof Error ? err.message : 'Failed to summarize');
+    }
   };
 
   const handleActionItems = async () => {
-    const { items } = await actionItems.mutateAsync(note.content);
-    if (items.length === 0) { Alert.alert('No action items found'); return; }
-    Alert.alert(
-      `Found ${items.length} action items`,
-      items.join('\n'),
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Convert to Checklist',
-          onPress: async () => {
-            const checklist: ChecklistItem[] = items.map((text) => ({ id: uuid(), text, checked: false }));
-            await updateNote.mutateAsync({ id: note.id, is_checklist: true, checklist });
+    try {
+      const { items } = await actionItems.mutateAsync(note.content);
+      if (items.length === 0) { Alert.alert('No action items found'); return; }
+      Alert.alert(
+        `Found ${items.length} action items`,
+        items.join('\n'),
+        [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Convert to Checklist',
+            onPress: () => {
+              const checklist: ChecklistItem[] = items.map((text) => ({ id: uuid(), text, checked: false }));
+              updateNote.mutateAsync({ id: note.id, is_checklist: true, checklist }).catch((err) => {
+                Alert.alert('Error', err instanceof Error ? err.message : 'Failed to update note');
+              });
+            },
           },
-        },
-      ]
-    );
+        ]
+      );
+    } catch (err) {
+      Alert.alert('Error', err instanceof Error ? err.message : 'Failed to detect action items');
+    }
   };
 
   const handleRewrite = async (tone: ToneOption) => {
     setActiveTone(tone);
-    const { rewritten } = await rewriteTone.mutateAsync({ content: note.content, tone });
-    await updateNote.mutateAsync({ id: note.id, content: rewritten });
-    setActiveTone(null);
+    try {
+      const { rewritten } = await rewriteTone.mutateAsync({ content: note.content, tone });
+      await updateNote.mutateAsync({ id: note.id, content: rewritten });
+    } catch (err) {
+      Alert.alert('Error', err instanceof Error ? err.message : 'Failed to rewrite');
+    } finally {
+      setActiveTone(null);
+    }
   };
 
   const isLoading = summarize.isPending || actionItems.isPending || rewriteTone.isPending;
