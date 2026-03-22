@@ -25,6 +25,7 @@ export default function RootLayout() {
     supabase.auth.getSession().then(({ data: { session } }) => setSession(session));
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
+      if (!session) queryClient.clear();
     });
     return () => subscription.unsubscribe();
   }, []);

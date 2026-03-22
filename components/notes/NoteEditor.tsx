@@ -47,7 +47,7 @@ export function NoteEditor({ visible, note, onClose }: Props) {
     setShowColorPicker(false);
     setShowAI(false);
     setShowReminder(false);
-  }, [note?.id]);
+  }, [note?.id, visible]);
 
   const handleSave = useCallback(async () => {
     const isEmpty = !title.trim() && !content.trim() && checklist.length === 0;

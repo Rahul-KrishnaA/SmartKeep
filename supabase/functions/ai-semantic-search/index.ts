@@ -49,7 +49,7 @@ serve(async (req) => {
       .select('id, title, content')
       .eq('user_id', user.id)
       .eq('is_trashed', false)
-      .textSearch('content', searchPattern, { type: 'websearch' });
+      .textSearch('fts', searchPattern, { type: 'websearch' });
 
     const rankedIds = (notes ?? []).map((n: any) => n.id);
 

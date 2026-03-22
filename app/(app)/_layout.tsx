@@ -23,6 +23,7 @@ export default function AppLayout() {
         <Tabs.Screen name="search" options={{ title: 'Search', tabBarIcon: () => <Text>🔍</Text> }} />
         <Tabs.Screen name="reminders" options={{ title: 'Reminders', tabBarIcon: () => <Text>🔔</Text> }} />
         <Tabs.Screen name="archive" options={{ title: 'Archive', tabBarIcon: () => <Text>📦</Text> }} />
+        <Tabs.Screen name="trash" options={{ href: null }} />
       </Tabs>
     </>
   );
