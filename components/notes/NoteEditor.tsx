@@ -12,6 +12,7 @@ import { ChecklistItem } from './ChecklistItem';
 import { ColorPicker } from './ColorPicker';
 import { AIActionsSheet } from '../ai/AIActionsSheet';
 import { LabelSuggestions } from '../ai/LabelSuggestions';
+import { ReminderPicker } from '../reminders/ReminderPicker';
 import { useCreateNote, useUpdateNote, useTrashNote } from '../../hooks/useNotes';
 import { NOTE_COLORS } from '../../constants/noteColors';
 
@@ -30,6 +31,7 @@ export function NoteEditor({ visible, note, onClose }: Props) {
   const [showColorPicker, setShowColorPicker] = useState(false);
   // showAI: forward-scaffolding for Task 11 (AI Actions Sheet)
   const [showAI, setShowAI] = useState(false);
+  const [showReminder, setShowReminder] = useState(false);
 
   const createNote = useCreateNote();
   const updateNote = useUpdateNote();
@@ -44,6 +46,7 @@ export function NoteEditor({ visible, note, onClose }: Props) {
     setChecklist(note?.checklist ?? []);
     setShowColorPicker(false);
     setShowAI(false);
+    setShowReminder(false);
   }, [note?.id]);
 
   const handleSave = useCallback(async () => {
@@ -105,6 +108,9 @@ export function NoteEditor({ visible, note, onClose }: Props) {
                 <Text className="text-xl">✨</Text>
               </TouchableOpacity>
             )}
+            <TouchableOpacity onPress={() => note && setShowReminder(true)} className="p-2">
+              <Text className="text-xl">{note?.reminder ? '🔔' : '🔕'}</Text>
+            </TouchableOpacity>
           </View>
 
           {showColorPicker && (
@@ -169,6 +175,19 @@ export function NoteEditor({ visible, note, onClose }: Props) {
           onClose={() => setShowAI(false)}
           onSummaryGenerated={(summary) => { /* summary stored in DB via mutation */ }}
         />
+      )}
+      {note && showReminder && (
+        <Modal visible animationType="slide" transparent>
+          <View className="flex-1 justify-end bg-black/50">
+            <SafeAreaView className="bg-white dark:bg-gray-900 rounded-t-3xl">
+              <ReminderPicker
+                noteId={note.id}
+                noteContent={content}
+                onDone={() => setShowReminder(false)}
+              />
+            </SafeAreaView>
+          </View>
+        </Modal>
       )}
     </Modal>
   );

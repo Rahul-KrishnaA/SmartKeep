@@ -4,6 +4,7 @@ import { View, Text, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useNotes } from '../../hooks/useNotes';
+import { useReminders } from '../../hooks/useReminders';
 import { NoteGrid } from '../../components/notes/NoteGrid';
 import { NoteEditor } from '../../components/notes/NoteEditor';
 import { FAB } from '../../components/ui/FAB';
@@ -14,6 +15,7 @@ import { Note } from '../../lib/types';
 export default function HomeScreen() {
   const router = useRouter();
   const { data: notes, isLoading } = useNotes();
+  const { scheduleReminder } = useReminders();
   const [editorVisible, setEditorVisible] = useState(false);
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
 
@@ -38,7 +40,14 @@ export default function HomeScreen() {
       )}
 
       <FAB onPress={openNew} />
-      <VoiceButton onNoteCreated={openNote} />
+      <VoiceButton
+        onNoteCreated={openNote}
+        onReminderDetected={async (noteId, reminders) => {
+          for (const r of reminders) {
+            await scheduleReminder({ noteId, due_at: r.due_at, text: r.text });
+          }
+        }}
+      />
 
       <NoteEditor
         visible={editorVisible}
