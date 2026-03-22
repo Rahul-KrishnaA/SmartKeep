@@ -11,7 +11,7 @@ export default function TrashScreen() {
   const updateNote = useUpdateNote();
 
   const handleRestore = (id: string) => {
-    updateNote.mutate({ id, is_trashed: false, trashed_at: null as any });
+    updateNote.mutate({ id, is_trashed: false, trashed_at: null });
   };
 
   const handleDelete = (id: string) => {
