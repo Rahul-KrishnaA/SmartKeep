@@ -21,7 +21,9 @@ export async function callGroq(
 
   if (!res.ok) throw new Error(`Groq error: ${res.status} ${await res.text()}`);
   const data = await res.json();
-  return data.choices[0].message.content.trim();
+  const content = data.choices?.[0]?.message?.content;
+  if (!content) throw new Error('Groq returned empty response');
+  return content.trim();
 }
 
 export function corsHeaders() {
