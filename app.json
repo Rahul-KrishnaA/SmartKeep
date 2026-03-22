@@ -16,14 +16,14 @@
       ["expo-notifications", { "icon": "./assets/notification-icon.png" }]
     ],
     "ios": {
-      "bundleIdentifier": "com.yourname.smartkeep",
+      "bundleIdentifier": "com.rahul.smartkeep",
       "supportsTablet": true,
       "infoPlist": {
         "NSMicrophoneUsageDescription": "SmartKeep needs microphone access for voice note recording."
       }
     },
     "android": {
-      "package": "com.yourname.smartkeep",
+      "package": "com.rahul.smartkeep",
       "permissions": ["RECORD_AUDIO", "RECEIVE_BOOT_COMPLETED", "VIBRATE"],
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
