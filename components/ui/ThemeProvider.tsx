@@ -1,9 +1,7 @@
 // components/ui/ThemeProvider.tsx
 import { useState } from 'react';
 import { View, Text, TouchableOpacity, Modal } from 'react-native';
-import { useUIStore } from '../../store/uiStore';
-
-type ColorScheme = 'light' | 'dark' | 'system';
+import { ColorScheme, useUIStore } from '../../store/uiStore';
 
 const OPTIONS: { value: ColorScheme; label: string }[] = [
   { value: 'system', label: 'System' },

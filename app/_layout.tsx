@@ -15,8 +15,10 @@ export default function RootLayout() {
   const router = useRouter();
   const segments = useSegments();
   const systemScheme = useColorScheme();
-  const { colorScheme } = useUIStore();
-  const isDark = colorScheme === 'dark' || (colorScheme === 'system' && systemScheme === 'dark');
+  const { colorScheme, _hasHydrated } = useUIStore();
+  // Fall back to system scheme while store hydrates from AsyncStorage to avoid flash-of-wrong-theme
+  const effectiveScheme = _hasHydrated ? colorScheme : 'system';
+  const isDark = effectiveScheme === 'dark' || (effectiveScheme === 'system' && systemScheme === 'dark');
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => setSession(session));
