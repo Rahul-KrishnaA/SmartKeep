@@ -14,7 +14,12 @@
     "userInterfaceStyle": "automatic",
     "plugins": [
       "expo-router",
-      ["expo-notifications", { "icon": "./assets/notification-icon.png" }]
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png"
+        }
+      ]
     ],
     "ios": {
       "bundleIdentifier": "com.rahul.smartkeep",
@@ -25,13 +30,24 @@
     },
     "android": {
       "package": "com.rahul.smartkeep",
-      "permissions": ["RECORD_AUDIO", "RECEIVE_BOOT_COMPLETED", "VIBRATE"],
+      "permissions": [
+        "RECORD_AUDIO",
+        "RECEIVE_BOOT_COMPLETED",
+        "VIBRATE"
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png",
         "backgroundColor": "#FFF176"
       }
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "7ce7446a-3add-461e-85ae-ffa7eb8803c1"
+      }
+    },
+    "owner": "inferno44"
   }
 }
