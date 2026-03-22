@@ -16,7 +16,7 @@ create table notes (
   content text not null default '',
   checklist jsonb,
   is_checklist boolean default false,
-  color text default 'default',
+  color text default 'default' check (color in ('default','yellow','teal','pink','purple','blue','red','orange','gray')),
   is_pinned boolean default false,
   is_archived boolean default false,
   is_trashed boolean default false,
@@ -37,7 +37,7 @@ create table reminders (
   note_id uuid references notes(id) on delete cascade not null,
   user_id uuid references auth.users(id) on delete cascade not null,
   due_at timestamptz not null,
-  recurrence text default 'none',
+  recurrence text default 'none' check (recurrence in ('none','daily','weekly','monthly')),
   snoozed_until timestamptz,
   notification_id text,
   created_at timestamptz default now()
