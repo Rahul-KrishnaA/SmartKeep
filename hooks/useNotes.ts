@@ -51,7 +51,7 @@ export function useCreateNote() {
 export function useUpdateNote() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...updates }: Partial<Note> & { id: string }) => {
+    mutationFn: async ({ id, ...updates }: Omit<Partial<Note>, 'labels' | 'reminder'> & { id: string }) => {
       const { error } = await supabase.from('notes').update(updates).eq('id', id);
       if (error) throw error;
     },
@@ -97,7 +97,11 @@ export function useArchivedNotes() {
         .eq('is_trashed', false)
         .order('updated_at', { ascending: false });
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []).map((n) => ({
+        ...n,
+        labels: n.labels?.map((l: any) => l.label) ?? [],
+        reminder: n.reminder?.[0] ?? null,
+      }));
     },
     enabled: !!user,
   });
@@ -110,12 +114,16 @@ export function useTrashedNotes() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('notes')
-        .select('*')
+        .select(`*, labels:note_labels(label:labels(*)), reminder:reminders(*)`)
         .eq('user_id', user!.id)
         .eq('is_trashed', true)
         .order('trashed_at', { ascending: false });
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []).map((n) => ({
+        ...n,
+        labels: n.labels?.map((l: any) => l.label) ?? [],
+        reminder: n.reminder?.[0] ?? null,
+      }));
     },
     enabled: !!user,
   });
