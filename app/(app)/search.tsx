@@ -1,5 +1,5 @@
 // app/(app)/search.tsx
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { View, TextInput, Text, TouchableOpacity, FlatList, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNotes } from '../../hooks/useNotes';
@@ -39,6 +39,11 @@ export default function SearchScreen() {
     }
   };
 
+  // Trigger semantic search when mode becomes active with an existing query
+  useEffect(() => {
+    if (semanticMode && query) handleSemanticSearch();
+  }, [semanticMode]);
+
   const displayedNotes = semanticMode
     ? (allNotes ?? []).filter((n) => semanticResults.includes(n.id))
       .sort((a, b) => semanticResults.indexOf(a.id) - semanticResults.indexOf(b.id))
@@ -61,13 +66,13 @@ export default function SearchScreen() {
         </View>
         <View className="flex-row gap-2 mt-2">
           <TouchableOpacity
-            onPress={() => setSemanticMode(false)}
+            onPress={() => { setSemanticMode(false); setSemanticResults([]); }}
             className={`px-3 py-1.5 rounded-full ${!semanticMode ? 'bg-gray-900 dark:bg-white' : 'bg-gray-200 dark:bg-gray-700'}`}
           >
             <Text className={`text-sm ${!semanticMode ? 'text-white dark:text-gray-900' : 'text-gray-600'}`}>Keyword</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={() => { setSemanticMode(true); if (query) handleSemanticSearch(); }}
+            onPress={() => setSemanticMode(true)}
             className={`px-3 py-1.5 rounded-full ${semanticMode ? 'bg-gray-900 dark:bg-white' : 'bg-gray-200 dark:bg-gray-700'}`}
           >
             <Text className={`text-sm ${semanticMode ? 'text-white dark:text-gray-900' : 'text-gray-600'}`}>✨ AI Search</Text>
