@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "SmartKeep",
+    "slug": "smartkeep",
+    "scheme": "smartkeep",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "plugins": [
+      "expo-router",
+      ["expo-notifications", { "icon": "./assets/notification-icon.png" }]
+    ],
+    "ios": {
+      "bundleIdentifier": "com.yourname.smartkeep",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "SmartKeep needs microphone access for voice note recording."
+      }
+    },
+    "android": {
+      "package": "com.yourname.smartkeep",
+      "permissions": ["RECORD_AUDIO", "RECEIVE_BOOT_COMPLETED", "VIBRATE"]
+    }
+  }
+}
