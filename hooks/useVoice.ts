@@ -36,7 +36,9 @@ export function useVoice() {
   const stopListening = useCallback(async () => {
     try {
       await Voice.stop();
-    } catch {}
+    } catch (err) {
+      console.warn('Voice.stop failed:', err);
+    }
     setState((prev) => ({ ...prev, isListening: false }));
   }, []);
 
