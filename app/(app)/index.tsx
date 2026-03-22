@@ -10,6 +10,7 @@ import { NoteEditor } from '../../components/notes/NoteEditor';
 import { FAB } from '../../components/ui/FAB';
 import { TodayDigest } from '../../components/reminders/TodayDigest';
 import { VoiceButton } from '../../components/voice/VoiceButton';
+import { ThemeToggleButton } from '../../components/ui/ThemeProvider';
 import { Note } from '../../lib/types';
 
 export default function HomeScreen() {
@@ -26,9 +27,12 @@ export default function HomeScreen() {
     <SafeAreaView className="flex-1 bg-white dark:bg-gray-900">
       <View className="px-4 py-3 flex-row items-center justify-between">
         <Text className="text-2xl font-bold text-gray-900 dark:text-white">SmartKeep</Text>
-        <TouchableOpacity onPress={() => router.push('/(app)/trash')} className="p-2">
-          <Text className="text-xl">🗑</Text>
-        </TouchableOpacity>
+        <View className="flex-row items-center">
+          <ThemeToggleButton />
+          <TouchableOpacity onPress={() => router.push('/(app)/trash')} className="p-2">
+            <Text className="text-xl">🗑</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <TodayDigest />
