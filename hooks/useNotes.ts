@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { Note } from '../lib/types';
 import { useAuthStore } from '../store/authStore';
+import Toast from 'react-native-toast-message';
 
 const NOTES_KEY = ['notes'];
 
@@ -45,6 +46,9 @@ export function useCreateNote() {
       return data;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: NOTES_KEY }),
+    onError: (error) => {
+      Toast.show({ type: 'error', text1: 'Error', text2: error instanceof Error ? error.message : 'An error occurred' });
+    },
   });
 }
 
@@ -56,6 +60,9 @@ export function useUpdateNote() {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: NOTES_KEY }),
+    onError: (error) => {
+      Toast.show({ type: 'error', text1: 'Error', text2: error instanceof Error ? error.message : 'An error occurred' });
+    },
   });
 }
 
@@ -67,6 +74,9 @@ export function useDeleteNote() {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: NOTES_KEY }),
+    onError: (error) => {
+      Toast.show({ type: 'error', text1: 'Error', text2: error instanceof Error ? error.message : 'An error occurred' });
+    },
   });
 }
 
@@ -81,6 +91,9 @@ export function useTrashNote() {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: NOTES_KEY }),
+    onError: (error) => {
+      Toast.show({ type: 'error', text1: 'Error', text2: error instanceof Error ? error.message : 'An error occurred' });
+    },
   });
 }
 

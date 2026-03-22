@@ -1,5 +1,6 @@
 import '../global.css';
 import { useEffect } from 'react';
+import Toast from 'react-native-toast-message';
 import { View, useColorScheme } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -41,6 +42,7 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <Stack screenOptions={{ headerShown: false }} />
       </QueryClientProvider>
+      <Toast />
     </View>
   );
 }
