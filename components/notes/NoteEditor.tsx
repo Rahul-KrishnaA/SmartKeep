@@ -10,6 +10,8 @@ import { v4 as uuid } from 'uuid';
 import { Note, ChecklistItem as ChecklistItemType, NoteColor } from '../../lib/types';
 import { ChecklistItem } from './ChecklistItem';
 import { ColorPicker } from './ColorPicker';
+import { AIActionsSheet } from '../ai/AIActionsSheet';
+import { LabelSuggestions } from '../ai/LabelSuggestions';
 import { useCreateNote, useUpdateNote, useTrashNote } from '../../hooks/useNotes';
 import { NOTE_COLORS } from '../../constants/noteColors';
 
@@ -142,6 +144,7 @@ export function NoteEditor({ visible, note, onClose }: Props) {
                 style={{ minHeight: 200 }}
               />
             )}
+            {note && <LabelSuggestions noteId={note.id} content={content} />}
           </ScrollView>
 
           {/* Footer */}
@@ -157,6 +160,14 @@ export function NoteEditor({ visible, note, onClose }: Props) {
           </View>
         </KeyboardAvoidingView>
       </SafeAreaView>
+      {note && (
+        <AIActionsSheet
+          visible={showAI}
+          note={{ ...note, content }}
+          onClose={() => setShowAI(false)}
+          onSummaryGenerated={(summary) => { /* summary stored in DB via mutation */ }}
+        />
+      )}
     </Modal>
   );
 }
