@@ -8,7 +8,7 @@ import { useAuthStore } from '../store/authStore';
 const queryClient = new QueryClient();
 
 export default function RootLayout() {
-  const { setSession, session } = useAuthStore();
+  const { setSession, session, loading } = useAuthStore();
   const router = useRouter();
   const segments = useSegments();
 
@@ -21,10 +21,11 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
+    if (loading) return;
     const inAuthGroup = segments[0] === '(auth)';
     if (!session && !inAuthGroup) router.replace('/(auth)/login');
     else if (session && inAuthGroup) router.replace('/(app)');
-  }, [session, segments]);
+  }, [session, segments, loading]);
 
   return (
     <QueryClientProvider client={queryClient}>
