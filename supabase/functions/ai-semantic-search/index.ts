@@ -5,37 +5,62 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders() });
 
-  const { query, userId } = await req.json();
+  try {
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...corsHeaders(), 'Content-Type': 'application/json' },
+      });
+    }
 
-  // Step 1: Use Groq to expand query into semantic keywords
-  const expanded = await callGroq([
-    {
-      role: 'system',
-      content: 'Generate 5 alternative phrasings and related keywords for this search query. Return ONLY a JSON array of strings.',
-    },
-    { role: 'user', content: query },
-  ]);
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    if (!supabaseUrl || !serviceRoleKey) throw new Error('Missing Supabase environment variables');
 
-  let keywords: string[] = [query];
-  try { keywords = [query, ...JSON.parse(expanded)]; } catch {}
+    const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-  // Step 2: Full-text search Supabase with expanded terms
-  const supabase = createClient(
-    Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-  );
+    const { data: { user }, error: authError } = await supabase.auth.getUser(
+      authHeader.replace('Bearer ', '')
+    );
+    if (authError || !user) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...corsHeaders(), 'Content-Type': 'application/json' },
+      });
+    }
 
-  const searchPattern = keywords.slice(0, 3).join(' | ');
-  const { data: notes } = await supabase
-    .from('notes')
-    .select('id, title, content')
-    .eq('user_id', userId)
-    .eq('is_trashed', false)
-    .textSearch('content', searchPattern, { type: 'websearch' });
+    const { query } = await req.json();
 
-  const rankedIds = (notes ?? []).map((n: any) => n.id);
+    // Expand query into semantic keywords
+    const expanded = await callGroq([
+      {
+        role: 'system',
+        content: 'Generate 5 alternative phrasings and related keywords for this search query. Return ONLY a JSON array of strings.',
+      },
+      { role: 'user', content: query },
+    ]);
 
-  return new Response(JSON.stringify({ rankedIds }), {
-    headers: { ...corsHeaders(), 'Content-Type': 'application/json' },
-  });
+    let keywords: string[] = [query];
+    try { keywords = [query, ...JSON.parse(expanded)]; } catch {}
+
+    const searchPattern = keywords.slice(0, 3).join(' | ');
+    const { data: notes } = await supabase
+      .from('notes')
+      .select('id, title, content')
+      .eq('user_id', user.id)
+      .eq('is_trashed', false)
+      .textSearch('content', searchPattern, { type: 'websearch' });
+
+    const rankedIds = (notes ?? []).map((n: any) => n.id);
+
+    return new Response(JSON.stringify({ rankedIds }), {
+      headers: { ...corsHeaders(), 'Content-Type': 'application/json' },
+    });
+  } catch (err) {
+    return new Response(JSON.stringify({ error: err instanceof Error ? err.message : 'Internal server error' }), {
+      status: 500,
+      headers: { ...corsHeaders(), 'Content-Type': 'application/json' },
+    });
+  }
 });
