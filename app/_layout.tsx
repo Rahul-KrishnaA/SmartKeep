@@ -14,7 +14,6 @@ export default function RootLayout() {
   const segments = useSegments();
 
   useEffect(() => {
-    registerForPushNotifications();
     supabase.auth.getSession().then(({ data: { session } }) => setSession(session));
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
@@ -27,6 +26,7 @@ export default function RootLayout() {
     const inAuthGroup = segments[0] === '(auth)';
     if (!session && !inAuthGroup) router.replace('/(auth)/login');
     else if (session && inAuthGroup) router.replace('/(app)');
+    if (session) { registerForPushNotifications(); }
   }, [session, segments, loading]);
 
   return (
