@@ -50,23 +50,9 @@
   },
   "private": true,
   "jest": {
-    "testEnvironment": "node",
-    "transform": {
-      "^.+\\.tsx?$": [
-        "ts-jest",
-        {
-          "tsconfig": {
-            "jsx": "react",
-            "strict": false,
-            "skipLibCheck": true
-          },
-          "diagnostics": false
-        }
-      ]
-    },
-    "testMatch": [
-      "**/__tests__/**/*.test.ts",
-      "**/__tests__/**/*.test.tsx"
+    "preset": "jest-expo/node",
+    "transformIgnorePatterns": [
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|nativewind|react-native-reanimated|zustand)"
     ]
   }
 }
