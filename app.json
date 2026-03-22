@@ -4,6 +4,12 @@
     "slug": "smartkeep",
     "scheme": "smartkeep",
     "version": "1.0.0",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFF176"
+    },
     "orientation": "portrait",
     "plugins": [
       "expo-router",
@@ -18,7 +24,13 @@
     },
     "android": {
       "package": "com.yourname.smartkeep",
-      "permissions": ["RECORD_AUDIO", "RECEIVE_BOOT_COMPLETED", "VIBRATE"]
+      "permissions": ["RECORD_AUDIO", "RECEIVE_BOOT_COMPLETED", "VIBRATE"],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png",
+        "backgroundColor": "#FFF176"
+      }
     }
   }
 }
