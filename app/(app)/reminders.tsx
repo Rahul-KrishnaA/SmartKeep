@@ -1,6 +1,7 @@
 // app/(app)/reminders.tsx
 import { View, Text, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ReminderWithNote } from '../../lib/types';
 import { useReminders } from '../../hooks/useReminders';
 
 export default function RemindersScreen() {
@@ -15,7 +16,7 @@ export default function RemindersScreen() {
         <ActivityIndicator className="mt-8" />
       ) : (
         <FlatList
-          data={todayReminders.data}
+          data={todayReminders.data as ReminderWithNote[] | undefined}
           keyExtractor={(item) => item.id}
           contentContainerStyle={{ padding: 16, gap: 12 }}
           renderItem={({ item }) => (

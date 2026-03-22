@@ -47,6 +47,10 @@ export interface Note {
   updated_at: string;
 }
 
+export interface ReminderWithNote extends Reminder {
+  note?: { title: string; content: string } | null;
+}
+
 export interface User {
   id: string;
   email: string;

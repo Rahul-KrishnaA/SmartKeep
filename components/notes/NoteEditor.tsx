@@ -108,9 +108,11 @@ export function NoteEditor({ visible, note, onClose }: Props) {
                 <Text className="text-xl">✨</Text>
               </TouchableOpacity>
             )}
-            <TouchableOpacity onPress={() => note && setShowReminder(true)} className="p-2">
-              <Text className="text-xl">{note?.reminder ? '🔔' : '🔕'}</Text>
-            </TouchableOpacity>
+            {note && (
+              <TouchableOpacity onPress={() => setShowReminder(true)} className="p-2">
+                <Text className="text-xl">{note.reminder ? '🔔' : '🔕'}</Text>
+              </TouchableOpacity>
+            )}
           </View>
 
           {showColorPicker && (
