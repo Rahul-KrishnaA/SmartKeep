@@ -13,15 +13,15 @@ interface Props {
 export function NoteCard({ note, index, onPress, onLongPress }: Props) {
   const scheme = useColorScheme();
   const isDark = scheme === 'dark';
-  const colors = NOTE_COLORS[note.color];
+  const colors = NOTE_COLORS[note.color] ?? NOTE_COLORS['default'];
   const bg = isDark ? colors.darkBg : colors.bg;
 
   const previewContent = note.is_checklist
-    ? note.checklist?.slice(0, 3).map((i) => `${i.checked ? '✓' : '○'} ${i.text}`).join('\n')
+    ? (note.checklist ?? []).slice(0, 3).map((i) => `${i.checked ? '✓' : '○'} ${i.text}`).join('\n') || 'Empty checklist'
     : note.content.slice(0, 200);
 
   return (
-    <Animated.View entering={FadeInDown.delay(index * 50).duration(300)}>
+    <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 50).duration(300)}>
       <TouchableOpacity
         style={{ backgroundColor: bg }}
         className="rounded-2xl p-3 m-1 border border-black/5"
@@ -42,9 +42,9 @@ export function NoteCard({ note, index, onPress, onLongPress }: Props) {
             {previewContent}
           </Text>
         ) : null}
-        {note.labels.length > 0 && (
+        {(note.labels ?? []).length > 0 && (
           <View className="flex-row flex-wrap mt-2 gap-1">
-            {note.labels.map((l) => (
+            {(note.labels ?? []).map((l) => (
               <View key={l.id} className="bg-black/10 rounded-full px-2 py-0.5">
                 <Text className="text-xs text-gray-700">{l.name}</Text>
               </View>

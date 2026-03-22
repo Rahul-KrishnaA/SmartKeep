@@ -3,7 +3,7 @@ import { Note } from '../../lib/types';
 import { NoteCard } from './NoteCard';
 
 const { width } = Dimensions.get('window');
-const COLUMN_WIDTH = (width - 24) / 2;
+const COLUMN_WIDTH = (width - 32) / 2;
 
 interface Props {
   notes: Note[];
