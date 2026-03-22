@@ -1,8 +1,6 @@
 -- supabase/migrations/001_initial_schema.sql
-create extension if not exists "uuid-ossp";
-
 create table labels (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   user_id uuid references auth.users(id) on delete cascade not null,
   name text not null,
   created_at timestamptz default now(),
@@ -10,7 +8,7 @@ create table labels (
 );
 
 create table notes (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   user_id uuid references auth.users(id) on delete cascade not null,
   title text not null default '',
   content text not null default '',
@@ -33,7 +31,7 @@ create table note_labels (
 );
 
 create table reminders (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   note_id uuid references notes(id) on delete cascade not null,
   user_id uuid references auth.users(id) on delete cascade not null,
   due_at timestamptz not null,
