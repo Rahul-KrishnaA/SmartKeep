@@ -26,6 +26,7 @@ export function NoteEditor({ visible, note, onClose }: Props) {
   const [isChecklist, setIsChecklist] = useState(note?.is_checklist ?? false);
   const [checklist, setChecklist] = useState<ChecklistItemType[]>(note?.checklist ?? []);
   const [showColorPicker, setShowColorPicker] = useState(false);
+  // showAI: forward-scaffolding for Task 11 (AI Actions Sheet)
   const [showAI, setShowAI] = useState(false);
 
   const createNote = useCreateNote();
@@ -54,7 +55,7 @@ export function NoteEditor({ visible, note, onClose }: Props) {
       await createNote.mutateAsync(payload);
     }
     onClose();
-  }, [title, content, color, isChecklist, checklist, note]);
+  }, [title, content, color, isChecklist, checklist, note, onClose]);
 
   const addChecklistItem = () => {
     setChecklist((prev) => [...prev, { id: uuid(), text: '', checked: false }]);
@@ -83,12 +84,14 @@ export function NoteEditor({ visible, note, onClose }: Props) {
               <Text className="text-2xl">←</Text>
             </TouchableOpacity>
             <View className="flex-1" />
-            <TouchableOpacity
-              onPress={() => note && updateNote.mutateAsync({ id: note.id, is_pinned: !note.is_pinned })}
-              className="p-2"
-            >
-              <Text className="text-xl">{note?.is_pinned ? '📌' : '📍'}</Text>
-            </TouchableOpacity>
+            {note && (
+              <TouchableOpacity
+                onPress={() => updateNote.mutateAsync({ id: note.id, is_pinned: !note.is_pinned })}
+                className="p-2"
+              >
+                <Text className="text-xl">{note.is_pinned ? '📌' : '📍'}</Text>
+              </TouchableOpacity>
+            )}
             <TouchableOpacity onPress={() => setShowColorPicker((v) => !v)} className="p-2">
               <Text className="text-xl">🎨</Text>
             </TouchableOpacity>
