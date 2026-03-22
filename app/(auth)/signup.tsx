@@ -20,13 +20,13 @@ export default function SignupScreen() {
     <View className="flex-1 bg-white dark:bg-gray-900 justify-center px-6">
       <Text className="text-3xl font-bold text-gray-900 dark:text-white mb-8">Create Account</Text>
       <TextInput
-        className="border border-gray-300 rounded-xl px-4 py-3 mb-4 text-gray-900 dark:text-white"
+        className="border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 mb-4 text-gray-900 dark:text-white"
         placeholder="Email" placeholderTextColor="#9CA3AF"
         value={email} onChangeText={setEmail}
         autoCapitalize="none" keyboardType="email-address"
       />
       <TextInput
-        className="border border-gray-300 rounded-xl px-4 py-3 mb-6 text-gray-900 dark:text-white"
+        className="border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 mb-6 text-gray-900 dark:text-white"
         placeholder="Password" placeholderTextColor="#9CA3AF"
         value={password} onChangeText={setPassword}
         secureTextEntry
