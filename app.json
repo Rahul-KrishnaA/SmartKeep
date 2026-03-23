@@ -14,6 +14,7 @@
     "userInterfaceStyle": "automatic",
     "plugins": [
       "expo-router",
+      "./plugins/withVoiceGradleFix",
       [
         "expo-notifications",
         {
@@ -51,7 +52,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png",
         "backgroundColor": "#FFF176"
-      }
+      },
+      "versionCode": 2
     },
     "extra": {
       "router": {},
