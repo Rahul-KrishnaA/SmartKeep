@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Alert } from 'react-native';
 import { Link } from 'expo-router';
+import * as Linking from 'expo-linking';
 import { supabase } from '../../lib/supabase';
 
 export default function SignupScreen() {
@@ -10,7 +11,8 @@ export default function SignupScreen() {
 
   const handleSignup = async () => {
     setLoading(true);
-    const { error } = await supabase.auth.signUp({ email, password });
+    const redirectTo = Linking.createURL('/');
+    const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } });
     if (error) Alert.alert('Error', error.message);
     else Alert.alert('Check your email', 'Confirm your email to continue.');
     setLoading(false);
