@@ -3,8 +3,14 @@ import { useMutation } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 
 async function callEdgeFunction<T>(name: string, body: object): Promise<T> {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error('Not signed in. Please sign out and sign back in.');
   const { data, error } = await supabase.functions.invoke(name, { body });
-  if (error) throw error;
+  if (error) {
+    // Include response body detail if available
+    const detail = typeof data === 'object' && data?.error ? `: ${data.error}${data.detail ? ' - ' + data.detail : ''}` : '';
+    throw new Error((error.message || 'Edge function failed') + detail);
+  }
   return data as T;
 }
 

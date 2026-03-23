@@ -20,7 +20,7 @@ export async function verifyAuth(req: Request): Promise<{ user: { id: string } }
   const { data: { user }, error } = await supabase.auth.getUser(token);
 
   if (error || !user) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+    return new Response(JSON.stringify({ error: 'Unauthorized', detail: error?.message || 'No user found' }), {
       status: 401,
       headers: { ...corsHeaders(), 'Content-Type': 'application/json' },
     });
