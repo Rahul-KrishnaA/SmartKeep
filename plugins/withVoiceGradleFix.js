@@ -19,9 +19,51 @@ DefaultRepositoryHandler.metaClass.jcenter = { -> delegate.mavenCentral() }
   });
 }
 
-// Approach 2: Directly patch the library's build.gradle in node_modules.
+// The corrected build.gradle content for @react-native-voice/voice.
+// Replaces the entire file to avoid any jcenter() / old AGP issues.
+const FIXED_BUILD_GRADLE = `apply plugin: 'com.android.library'
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+    google()
+    maven {
+        url "$projectDir/../node_modules/react-native/android"
+    }
+    maven {
+        url "$projectDir/../../react-native/android"
+    }
+}
+
+android {
+    compileSdk 35
+    buildToolsVersion "35.0.0"
+    namespace "com.wenkesj.voice"
+
+    defaultConfig {
+        minSdkVersion 24
+        targetSdkVersion 35
+        versionCode 1
+        versionName "1.0"
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.facebook.react:react-native:+'
+}
+`;
+
+// Approach 2: Completely replace the library's build.gradle with a corrected version.
 // Runs during expo prebuild, before Gradle is invoked.
-function patchVoiceBuildGradle(config) {
+function replaceVoiceBuildGradle(config) {
   return withDangerousMod(config, [
     'android',
     (config) => {
@@ -31,27 +73,10 @@ function patchVoiceBuildGradle(config) {
       );
 
       if (fs.existsSync(buildGradlePath)) {
-        let content = fs.readFileSync(buildGradlePath, 'utf8');
-
-        // Replace jcenter() with mavenCentral() everywhere
-        content = content.replace(/jcenter\(\)/g, 'mavenCentral()');
-
-        // Fix compileSdkVersion declaration (NOT references like rootProject.compileSdkVersion)
-        content = content.replace(
-          'compileSdkVersion rootProject.hasProperty(\'compileSdkVersion\') ? rootProject.compileSdkVersion : DEFAULT_COMPILE_SDK_VERSION',
-          'compileSdk rootProject.hasProperty(\'compileSdkVersion\') ? rootProject.compileSdkVersion : DEFAULT_COMPILE_SDK_VERSION'
-        );
-
-        // Update stale default SDK versions
-        content = content.replace('def DEFAULT_COMPILE_SDK_VERSION = 28', 'def DEFAULT_COMPILE_SDK_VERSION = 35');
-        content = content.replace('def DEFAULT_BUILD_TOOLS_VERSION = "28.0.3"', 'def DEFAULT_BUILD_TOOLS_VERSION = "35.0.0"');
-        content = content.replace('def DEFAULT_TARGET_SDK_VERSION = 28', 'def DEFAULT_TARGET_SDK_VERSION = 35');
-        content = content.replace('minSdkVersion 15', 'minSdkVersion 24');
-
-        fs.writeFileSync(buildGradlePath, content, 'utf8');
-        console.log('[withVoiceGradleFix] Patched @react-native-voice/voice build.gradle');
+        fs.writeFileSync(buildGradlePath, FIXED_BUILD_GRADLE, 'utf8');
+        console.log('[withVoiceGradleFix] Replaced @react-native-voice/voice build.gradle');
       } else {
-        console.warn('[withVoiceGradleFix] build.gradle not found, skipping patch');
+        console.warn('[withVoiceGradleFix] build.gradle not found at', buildGradlePath);
       }
 
       return config;
@@ -61,6 +86,6 @@ function patchVoiceBuildGradle(config) {
 
 module.exports = function withVoiceGradleFix(config) {
   config = addJcenterShimToSettings(config);
-  config = patchVoiceBuildGradle(config);
+  config = replaceVoiceBuildGradle(config);
   return config;
 };
